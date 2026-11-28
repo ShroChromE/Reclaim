@@ -3,9 +3,6 @@
 @section('title', 'Report Item - Reclaim')
 
 @section('content')
-
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-
 <div class="min-h-screen bg-white flex">
     <x-sidebar />
     <main class="flex-1 min-h-screen px-[3.75rem] py-[3.125rem]">
@@ -19,82 +16,73 @@
                 </p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
+            <div class="report-card bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                <div class="h-2 bg-[var(--accent)] transition-colors"></div>
                 <form action="{{ route('items.store') }}"
                       method="POST"
                       enctype="multipart/form-data"
-                      data-doubleSubmitFix>
+                      class="p-8"
+                      data-prevent-double-submit>
                     @csrf
 
-                    {{-- JENIS LAPORAN --}}
                     <div class="mb-8">
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">
                             Pilih jenis laporan
                         </h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                            {{-- BARANG HILANG --}}
-                            <label class="cursor-pointer">
+                            <label class="relative cursor-pointer">
                                 <input
+                                    id="type-lost"
                                     type="radio"
                                     name="type"
                                     value="lost"
                                     class="peer sr-only"
                                     {{ old('type', $type) === 'lost' ? 'checked' : '' }}
                                 >
-                                <div class="p-5 rounded-xl border-2 border-gray-200
-                                            peer-checked:border-orange-500
-                                            peer-checked:bg-orange-50
-                                            hover:border-orange-300
-                                            transition">
+                                <div class="h-full p-5 rounded-xl border-2 border-gray-200 bg-white text-gray-900 transition
+                                            hover:border-[#EE6D3A]
+                                            peer-checked:border-[#EE6D3A] peer-checked:bg-[#EE6D3A]
+                                            peer-checked:text-white peer-checked:shadow-lg">
                                     <div class="flex items-center gap-4">
-                                        <div class="w-12 h-12 rounded-lg
-                                                    bg-orange-100
-                                                    flex items-center justify-center">
-                                            <span class="text-2xl">🔍</span>
+                                        <div class="w-14 h-14 rounded-xl bg-[#FDE4DA] flex items-center justify-center shrink-0">
+                                            <span class="inline-block w-8 h-8 shrink-0 bg-current text-[#EE6D3A]" style="-webkit-mask: url('{{ asset('images/icons/lost.svg') }}') center / contain no-repeat; mask: url('{{ asset('images/icons/lost.svg') }}') center / contain no-repeat;"></span>
                                         </div>
                                         <div>
-                                            <h4 class="font-semibold text-gray-900">
-                                                Barang Hilang
-                                            </h4>
-                                            <p class="text-sm text-gray-500">
-                                                Laporkan barang yang hilang
-                                            </p>
+                                            <h4 class="text-[1.125rem] font-bold">Barang Hilang</h4>
+                                            <p class="text-[0.9375rem] opacity-80">Laporkan barang yang hilang</p>
                                         </div>
                                     </div>
                                 </div>
+                                <span class="absolute top-3 right-3 hidden peer-checked:flex w-7 h-7 rounded-full
+                                             bg-white text-[#EE6D3A] items-center justify-center text-sm font-bold">✓</span>
                             </label>
 
-                            {{-- BARANG DITEMUKAN --}}
-                            <label class="cursor-pointer">
+                            <label class="relative cursor-pointer">
                                 <input
+                                    id="type-found"
                                     type="radio"
                                     name="type"
                                     value="found"
                                     class="peer sr-only"
                                     {{ old('type', $type) === 'found' ? 'checked' : '' }}
                                 >
-                                <div class="p-5 rounded-xl border-2 border-gray-200
-                                            peer-checked:border-green-500
-                                            peer-checked:bg-green-50
-                                            hover:border-green-300
-                                            transition">
+                                <div class="h-full p-5 rounded-xl border-2 border-gray-200 bg-white text-gray-900 transition
+                                            hover:border-[#22A06B]
+                                            peer-checked:border-[#22A06B] peer-checked:bg-[#22A06B]
+                                            peer-checked:text-white peer-checked:shadow-lg">
                                     <div class="flex items-center gap-4">
-                                        <div class="w-12 h-12 rounded-lg
-                                                    bg-green-100
-                                                    flex items-center justify-center">
-                                            <span class="text-2xl">✓</span>
+                                        <div class="w-14 h-14 rounded-xl bg-[#DFF4E3] flex items-center justify-center shrink-0">
+                                            <span class="inline-block w-8 h-8 shrink-0 bg-current text-[#22A06B]" style="-webkit-mask: url('{{ asset('images/icons/found.svg') }}') center / contain no-repeat; mask: url('{{ asset('images/icons/found.svg') }}') center / contain no-repeat;"></span>
                                         </div>
                                         <div>
-                                            <h4 class="font-semibold text-gray-900">
-                                                Barang Ditemukan
-                                            </h4>
-                                            <p class="text-sm text-gray-500">
-                                                Laporkan barang yang ditemukan
-                                            </p>
+                                            <h4 class="text-[1.125rem] font-bold">Barang Ditemukan</h4>
+                                            <p class="text-[0.9375rem] opacity-80">Laporkan barang yang ditemukan</p>
                                         </div>
                                     </div>
                                 </div>
+                                <span class="absolute top-3 right-3 hidden peer-checked:flex w-7 h-7 rounded-full
+                                             bg-white text-[#22A06B] items-center justify-center text-sm font-bold">✓</span>
                             </label>
 
                         </div>
@@ -103,14 +91,22 @@
                         @enderror
                     </div>
 
+                    <div class="mb-8 flex items-center gap-4 rounded-xl bg-[var(--accent-soft)] px-6 py-5 transition-colors">
+                        <div>
+                            <h2 class="text-[1.375rem] font-bold text-gray-900">
+                                <span class="only-lost">Laporkan Barang Hilang</span>
+                                <span class="only-found">Laporkan Barang Ditemukan</span>
+                            </h2>
+                            <p class="text-[0.9375rem] text-gray-600">
+                                <span class="only-lost">Ceritakan ciri-ciri barangmu agar mudah dikenali dan dicari.</span>
+                                <span class="only-found">Isi di mana barang ditemukan agar pemiliknya bisa mengklaim.</span>
+                            </p>
+                        </div>
+                    </div>
 
-                    {{-- FORM GRID --}}
+
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-                        {{-- KOLOM KIRI --}}
                         <div class="space-y-5">
-
-                            {{-- NAMA BARANG --}}
                             <div>
                                 <label for="title"
                                        class="block text-sm font-medium text-gray-700 mb-2">
@@ -124,8 +120,8 @@
                                     placeholder="Contoh: Dompet Kulit Coklat"
                                     class="w-full rounded-lg border border-gray-300
                                            px-4 py-3
-                                           focus:border-orange-500
-                                           focus:ring-orange-500"
+                                           focus:border-[var(--accent)]
+                                           focus:ring-[var(--accent)]"
                                     required
                                 >
                                 @error('title')
@@ -133,7 +129,6 @@
                                 @enderror
                             </div>
 
-                            {{-- KATEGORI --}}
                             <div>
                                 <label for="category"
                                        class="block text-sm font-medium text-gray-700 mb-2">
@@ -144,8 +139,8 @@
                                     name="category"
                                     class="w-full rounded-lg border border-gray-300
                                            px-4 py-3
-                                           focus:border-orange-500
-                                           focus:ring-orange-500"
+                                           focus:border-[var(--accent)]
+                                           focus:ring-[var(--accent)]"
                                     required
                                 >
                                     <option value="">Pilih kategori</option>
@@ -161,11 +156,11 @@
                                 @enderror
                             </div>
 
-                            {{-- LOKASI --}}
                             <div>
                                 <label for="location"
                                        class="block text-sm font-medium text-gray-700 mb-2">
-                                    Lokasi
+                                    <span class="only-lost">Lokasi Terakhir Terlihat</span>
+                                    <span class="only-found">Lokasi Ditemukan</span>
                                 </label>
                                 <input
                                     type="text"
@@ -175,8 +170,8 @@
                                     placeholder="Contoh: Perpustakaan Lantai 2"
                                     class="w-full rounded-lg border border-gray-300
                                            px-4 py-3
-                                           focus:border-orange-500
-                                           focus:ring-orange-500"
+                                           focus:border-[var(--accent)]
+                                           focus:ring-[var(--accent)]"
                                     required
                                 >
                                 @error('location')
@@ -184,11 +179,11 @@
                                 @enderror
                             </div>
 
-                            {{-- TANGGAL --}}
                             <div>
                                 <label for="date"
                                        class="block text-sm font-medium text-gray-700 mb-2">
-                                    Tanggal Kejadian
+                                    <span class="only-lost">Tanggal Hilang</span>
+                                    <span class="only-found">Tanggal Ditemukan</span>
                                 </label>
                                 <input
                                     type="date"
@@ -198,8 +193,8 @@
                                     max="{{ now()->toDateString() }}"
                                     class="w-full rounded-lg border border-gray-300
                                            px-4 py-3
-                                           focus:border-orange-500
-                                           focus:ring-orange-500"
+                                           focus:border-[var(--accent)]
+                                           focus:ring-[var(--accent)]"
                                     required
                                 >
                                 @error('date')
@@ -207,7 +202,6 @@
                                 @enderror
                             </div>
 
-                            {{-- DESKRIPSI --}}
                             <div>
                                 <label for="description"
                                        class="block text-sm font-medium text-gray-700 mb-2">
@@ -220,8 +214,8 @@
                                     placeholder="Jelaskan ciri-ciri atau informasi barang..."
                                     class="w-full rounded-lg border border-gray-300
                                            px-4 py-3
-                                           focus:border-orange-500
-                                           focus:ring-orange-500"
+                                           focus:border-[var(--accent)]
+                                           focus:ring-[var(--accent)]"
                                     required>{{ old('description') }}</textarea>
                                 @error('description')
                                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -230,8 +224,6 @@
 
                         </div>
 
-
-                        {{-- KOLOM KANAN --}}
                         <div>
                             <span class="block text-sm font-medium text-gray-700 mb-2">
                                 Foto Barang
@@ -242,14 +234,16 @@
                                    class="relative overflow-hidden flex flex-col items-center justify-center
                                           w-full h-72
                                           rounded-xl
-                                          border-2 border-dashed border-green-300
-                                          bg-green-50
+                                          border-2 border-dashed border-[var(--accent)]
+                                          bg-[var(--accent-soft)]
                                           cursor-pointer
-                                          hover:bg-green-100
+                                          hover:brightness-95
                                           transition">
 
                                 <div id="image-placeholder" class="text-center px-6">
-                                    <div class="text-5xl mb-4">📷</div>
+                                    <div class="mb-4 flex justify-center">
+                                        <img src="{{ asset('images/icons/photo.svg') }}" alt="" class="w-14 h-14 object-contain">
+                                    </div>
                                     <p class="font-semibold text-gray-700">
                                         Upload Foto Barang
                                     </p>
@@ -276,8 +270,8 @@
                                 <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                             @enderror
 
-                            <div class="mt-6 p-4 rounded-lg bg-gray-50">
-                                <p class="text-sm text-gray-500">
+                            <div class="mt-6 p-4 rounded-lg bg-[var(--accent-soft)] transition-colors">
+                                <p class="text-sm text-gray-600">
                                     Pastikan informasi yang kamu masukkan sudah benar
                                     sebelum mengirim laporan.
                                 </p>
@@ -285,17 +279,17 @@
                         </div>
                     </div>
 
-                    {{-- BUTTON --}}
                     <div class="mt-8 pt-6 border-t border-gray-200 flex justify-end">
                         <button
                             type="submit"
-                            class="px-6 py-3 rounded-lg
-                                   bg-orange-500
+                            class="px-8 py-3 rounded-lg
+                                   bg-[var(--accent)]
                                    text-white
                                    font-semibold
-                                   hover:bg-orange-600
+                                   hover:bg-[var(--accent-dark)]
                                    transition">
-                            Kirim Laporan
+                            <span class="only-lost">Kirim Laporan Kehilangan</span>
+                            <span class="only-found">Kirim Laporan Temuan</span>
                         </button>
                     </div>
                 </form>
@@ -303,5 +297,4 @@
         </div>
     </main>
 </div>
-
 @endsection

@@ -1,21 +1,21 @@
 <?php
 
-use App\Http\Controllers\ItemController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\PageController;
-use App\Http\Controllers\ReportController;
-use App\Http\Controllers\ItemClaimController;
-use App\Http\Controllers\Admin\ManageController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ManageController;
+use App\Http\Controllers\ItemClaimController;
+use App\Http\Controllers\ItemController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
-
-// Public homepage
+// Homepage
 Route::get('/', [PageController::class, 'welcome'])->name('homepage');
 
-Route::group([], function () {
-    // Profile
+// Requires Login
+Route::middleware('auth')->group(function () {
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -32,11 +32,13 @@ Route::group([], function () {
     Route::post('/items/{item}/claims', [ItemClaimController::class, 'store'])->name('items.claims.store');
 
     Route::get('/my-reports', [ReportController::class, 'index'])->name('my-reports.index');
-    Route::get('/reports/dashboard', [ReportController::class, 'dashboard'])->name('reports.dashboard');
 
-    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->middleware('admin')->name('admin.dashboard');
-    Route::get('/admin/items', [ManageController::class, 'index'])->middleware('admin')->name('admin.items.index');
-    Route::patch('/admin/claims/{claim}', [ClaimController::class, 'update'])->middleware('admin')->name('admin.claims.update');
+    // Admin
+    Route::middleware('admin')->group(function () {
+        Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+        Route::get('/admin/items', [ManageController::class, 'index'])->name('admin.items.index');
+        Route::patch('/admin/claims/{claim}', [ClaimController::class, 'update'])->name('admin.claims.update');
+    });
 });
 
 require __DIR__.'/auth.php';

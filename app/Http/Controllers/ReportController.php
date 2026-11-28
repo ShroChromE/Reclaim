@@ -2,51 +2,44 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Claim;
+use App\Models\Item;
+use Illuminate\Http\Request;
+
 class ReportController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $totalReports = 4;
-        $pendingReports = 2;
-        $completedReports = 2;
+        $user = $request->user();
 
-        $reports = collect([
-            (object) [
-                'type' => 'Laporan Hilang',
-                'item_name' => 'Dompet Hitam',
-                'date' => '18 Mei',
-                'status' => 'Belum Ditemukan',
-            ],
-            (object) [
-                'type' => 'Laporan Ditemukan',
-                'item_name' => 'Botol Minum',
-                'date' => '17 Mei',
-                'status' => 'Selesai',
-            ],
-            (object) [
-                'type' => 'Klaim Barang',
-                'item_name' => 'HP Samsung',
-                'date' => '16 Mei',
-                'status' => 'Diproses',
-            ],
-            (object) [
-                'type' => 'Laporan Hilang',
-                'item_name' => 'Tas Ransel',
-                'date' => '15 Mei',
-                'status' => 'Belum Ditemukan',
-            ],
-        ]);
+        if (! $user) {
+            return redirect()->route('login');
+        }
 
-        return view('reports.index', compact(
-            'totalReports',
-            'pendingReports',
-            'completedReports',
-            'reports'
-        ));
-    }
+        $tab = $request->query('tab') === 'claims' ? 'claims' : 'items';
 
-    public function dashboard()
-    {
-        return view('reports.dashboard');
+        $totalReports    = Item::where('user_id', $user->id)->count();
+        $openReports     = Item::where('user_id', $user->id)->where('status', '!=', 'resolved')->count();
+        $resolvedReports = Item::where('user_id', $user->id)->where('status', 'resolved')->count();
+        $pendingClaims   = Claim::where('user_id', $user->id)->where('status', 'pending')->count();
+
+        $data = compact('tab', 'totalReports', 'openReports', 'resolvedReports', 'pendingClaims');
+
+        if ($tab === 'claims') {
+            $data['claims'] = Claim::where('user_id', $user->id)
+                ->with(['item', 'reviewer'])
+                ->latest()
+                ->paginate(10)
+                ->withQueryString();
+        } else {
+            $data['items'] = Item::where('user_id', $user->id)
+                ->withCount('claims')
+                ->latest('date')
+                ->latest('id')
+                ->paginate(10)
+                ->withQueryString();
+        }
+
+        return view('reports.index', $data);
     }
 }
