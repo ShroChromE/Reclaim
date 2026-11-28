@@ -1,3 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.report-card { --accent: #EE6D3A; --accent-dark: #DD5F30; --accent-soft: #FDF0EA; }
+.report-card:has(#type-found:checked) { --accent: #22A06B; --accent-dark: #1B8458; --accent-soft: #EAF7EF; }
+.report-card:has(#type-lost:checked) .only-found,
+.report-card:has(#type-found:checked) .only-lost { display: none; }
